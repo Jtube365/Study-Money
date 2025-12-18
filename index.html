@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Money Simulator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .app {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      width: 320px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .balance {
+      text-align: center;
+      font-size: 1.4em;
+      margin-bottom: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: none;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #4338ca;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 0.9em;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📚 Study Money</h1>
+    <div class="balance">💰 Balance: <span id="balance">0</span></div>
+
+    <button onclick="addMoney(10, 'Studied 30 minutes')">Studied 30 min (+10)</button>
+    <button onclick="addMoney(25, 'Studied 1 hour')">Studied 1 hour (+25)</button>
+    <button onclick="addMoney(20, 'Finished homework')">Finished homework (+20)</button>
+    <button onclick="addMoney(50, 'Finished project')">Finished project (+50)</button>
+
+    <h3>History</h3>
+    <ul id="history"></ul>
+  </div>
+
+  <script>
+    let balance = Number(localStorage.getItem('balance')) || 0;
+    let history = JSON.parse(localStorage.getItem('history')) || [];
+
+    const balanceEl = document.getElementById('balance');
+    const historyEl = document.getElementById('history');
+
+    function save() {
+      localStorage.setItem('balance', balance);
+      localStorage.setItem('history', JSON.stringify(history));
+    }
+
+    function render() {
+      balanceEl.textContent = balance;
+      historyEl.innerHTML = '';
+      history.slice(-10).reverse().forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `+${item.amount} — ${item.reason}`;
+        historyEl.appendChild(li);
+      });
+    }
+
+    function addMoney(amount, reason) {
+      balance += amount;
+      history.push({ amount, reason, time: Date.now() });
+      save();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
